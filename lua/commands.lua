@@ -64,7 +64,7 @@ local function get_specs(config)
 			local current = specs[i]
 			local current_prio = get_prio(current)
 			local j = i - 1
-			while j >= 1 and get_prio(specs[j]) > current_prio do
+			while j >= 1 and get_prio(specs[j]) < current_prio do
 				specs[j + 1] = specs[j]
 				j = j - 1
 			end
