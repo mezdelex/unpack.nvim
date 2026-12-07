@@ -50,6 +50,7 @@ This layer extends `vim.pack.Spec` to allow single file configurations.
 ---@class Unpack.Spec : vim.pack.Spec
 ---@field config fun()?
 ---@field defer boolean?
+---@field priority number?
 ---@field dependencies Unpack.Spec[]?
 ```
 
@@ -65,7 +66,8 @@ return {
 		...
 	end,
 	data = { build = "your build --command" },
-	defer = true,
+	defer = true, -- default false
+    priority = 100, -- default 50
 	src = "https://github.com/<vendor>/plugin1",
 }
 ```
@@ -76,9 +78,11 @@ return {
 		...
 	end,
 	defer = true,
+    priority = 60,
 	dependencies = {
 		{
             defer = true,
+            priority = 60,
             src = "https://github.com/<vendor>/plugin2"
         },
 	},
@@ -116,8 +120,8 @@ Every spec marked with `defer = true` is going to be deferred using `vim.schedul
 
 ### Dependencies
 
-The dependencies handling logic is pretty simple: the plugins are going to be loaded following the `plugins` directory name order, so make sure to add the dependencies properly.
-For example, if any of your plugins relies on given dependency, add it in the first plugin that requires it following your `plugins` directory name order, and that's pretty much it.
+The dependencies handling logic is pretty simple: the plugins are going to be loaded following in first place the `priority` field and then the `plugins` directory name order.
+For example, if any of your plugins relies on another plugin, make sure its priority is < compared to the other one.
 Note that unpack treats every `spec` separately, so you could still include the dependencies in order, defer a specific plugin and still eagerly load its dependencies so they would be available for the following eagerly loaded ones that might require those dependencies.
 Whatever makes more sense to you.
 

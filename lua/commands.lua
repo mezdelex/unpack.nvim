@@ -50,6 +50,31 @@ local function get_specs(config)
 		end
 	end
 
+	--- Stable sort by priority (insertion sort). table.sort is unstable
+	---@private
+	---@param specs Unpack.Spec[]
+	local function sort_by_priority(specs)
+		---@param spec Unpack.Spec
+		---@return number
+		local function get_prio(spec)
+			return type(spec.priority) == "number" and spec.priority or 50
+		end
+
+		for i = 2, #specs do
+			local current = specs[i]
+			local current_prio = get_prio(current)
+			local j = i - 1
+			while j >= 1 and get_prio(specs[j]) > current_prio do
+				specs[j + 1] = specs[j]
+				j = j - 1
+			end
+			specs[j + 1] = current
+		end
+	end
+
+	sort_by_priority(deferred_specs)
+	sort_by_priority(eager_specs)
+
 	return deferred_specs, eager_specs
 end
 

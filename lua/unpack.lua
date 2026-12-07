@@ -1,6 +1,7 @@
 ---@class Unpack.Spec : vim.pack.Spec
 ---@field config fun()?
 ---@field defer boolean?
+---@field priority number?
 ---@field dependencies Unpack.Spec[]?
 
 local M = {} ---@class Unpack
