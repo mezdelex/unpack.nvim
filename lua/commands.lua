@@ -103,11 +103,23 @@ M.build = function(data)
 		return
 	end
 
+	local build = vim.trim(data.spec.data.build)
 	vim.notify(("Building %s..."):format(data.spec.name), vim.log.levels.WARN)
-	local response = vim.system({ data.spec.data.build }, { cwd = data.path }):wait()
+
+	local ok
+	if build:sub(1, 1) == ":" then
+		if not data.active then
+			vim.cmd.packadd(data.spec.name)
+		end
+		ok = pcall(vim.cmd, build:sub(2))
+	else
+		local response = vim.system({ build }, { cwd = data.path }):wait()
+		ok = response.code == 0
+	end
+
 	vim.notify(
-		("Build %s for %s"):format(response.code ~= 0 and "failed" or "successful", data.spec.name),
-		response.code ~= 0 and vim.log.levels.ERROR or vim.log.levels.INFO
+		("Build %s for %s"):format(ok and "successful" or "failed", data.spec.name),
+		ok and vim.log.levels.INFO or vim.log.levels.ERROR
 	)
 end
 M.clean = function()
